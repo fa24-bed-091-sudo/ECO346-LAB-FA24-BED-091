@@ -1,0 +1,28 @@
+# Runs both lab scripts and saves the SVG maps in figures/
+name: Build figures
+on:
+  push:
+    paths:
+      - "code/**"
+      - ".github/workflows/figures.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  figures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python code/world_change_w1.py
+      - run: python code/district_change_d1.py
+      - name: Commit the figures
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add figures
+          git diff --cached --quiet || git commit -m "Add figures made by the lab scripts"
+          git push
